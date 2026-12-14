@@ -1,1 +1,488 @@
-abc
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FindIt AI — Intelligent Lost and Found Management System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Noto+Sans+Tamil:wght@400;500;600;700&family=Outfit:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: {
+              display: ['Outfit', 'Noto Sans Tamil', 'sans-serif'],
+              sans: ['DM Sans', 'Noto Sans Tamil', 'sans-serif'],
+              mono: ['JetBrains Mono', 'monospace'],
+            },
+          },
+        },
+      };
+    </script>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  </head>
+  <body class="bg-[#faf9f6] text-slate-900 dark:bg-[#0b1116] dark:text-slate-100 antialiased transition-colors">
+    <div id="root"></div>
+
+    <script type="text/babel">
+      const { useState, useMemo, useEffect } = React;
+
+      const CATEGORIES = [
+        'Electronics',
+        'Documents & IDs',
+        'Wallets & Bags',
+        'Keys',
+        'Accessories',
+        'Water Bottles',
+        'Books & Notes',
+        'Other',
+      ];
+
+      const CAT_TA = {
+        Electronics: 'மின்னணு சாதனங்கள்',
+        'Documents & IDs': 'ஆவணங்கள் & அடையாள அட்டைகள்',
+        'Wallets & Bags': 'பணப்பைகள் & பைகள்',
+        Keys: 'சாவிகள்',
+        Accessories: 'துணைப் பொருட்கள்',
+        'Water Bottles': 'தண்ணீர் பாட்டில்கள்',
+        'Books & Notes': 'புத்தகங்கள் & குறிப்புகள்',
+        Other: 'மற்றவை',
+      };
+
+      const LOCATIONS = [
+        'Central Library — 2nd Floor',
+        'Student Union Atrium',
+        'Computer Science Block (CSE)',
+        'Main Campus Cafeteria',
+        'North Hostel Courtyard',
+        'Auditorium Lobby',
+      ];
+
+      const TEXT = {
+        en: {
+          brand: 'FindIt AI',
+          heroTitle: "Lost Something? Let's Find It!",
+          heroSub:
+            'Smart campus recovery combining visual similarity, semantic descriptions, category weighting, and verified claim workflows.',
+          reportLost: 'Report Lost Item',
+          reportFound: 'Report Found Item',
+          openDash: 'Open Dashboard',
+          howTitle: 'How FindIt AI Works',
+          featuresTitle: 'Built for Accurate Campus Recovery',
+          overview: 'Overview',
+          lostTab: 'Lost Items',
+          foundTab: 'Found Items',
+          matchesTab: 'AI Matches',
+          alertsTab: 'Notifications',
+          historyTab: 'History & Analytics',
+          adminTab: 'Admin Console',
+          searchPh: 'Search item name, description, or location...',
+          allCats: 'All Categories',
+          runMatch: 'Run Smart Match',
+          submitClaim: 'Submit Ownership Claim',
+          approve: 'Approve',
+          reject: 'Reject',
+          remove: 'Remove',
+          backHome: 'Landing Page',
+          disclaimer:
+            'Note: Match confidence scores are investigative leads, not standalone proof of ownership. Administrators verify claims before release.',
+        },
+        ta: {
+          brand: 'FindIt AI',
+          heroTitle: 'பொருள் தொலைந்ததா? உடனே கண்டறியலாம்!',
+          heroSub:
+            'பட ஒற்றுமை, உரை விளக்கம், பொருள் வகை மற்றும் இடம் ஆகியவற்றை இணைத்து வளாகத்தில் தொலைந்த பொருட்களை மீட்கும் தளம்.',
+          reportLost: 'தொலைந்த பொருளைப் பதிவிடு',
+          reportFound: 'கண்டெடுத்த பொருளைப் பதிவிடு',
+          openDash: 'டாஷ்போர்டு திற',
+          howTitle: 'FindIt AI செயல்படும் விதம்',
+          featuresTitle: 'துல்லியமான வளாக மீட்புக்கான சிறப்பம்சங்கள்',
+          overview: 'முகப்பு',
+          lostTab: 'தொலைந்த பொருட்கள்',
+          foundTab: 'கண்டெடுத்த பொருட்கள்',
+          matchesTab: 'AI பொருத்தங்கள்',
+          alertsTab: 'அறிவிப்புகள்',
+          historyTab: 'வரலாறு & பகுப்பாய்வு',
+          adminTab: 'நிர்வாகி பலகை',
+          searchPh: 'பொருளின் பெயர், விளக்கம் அல்லது இடத்தைத் தேடுங்கள்...',
+          allCats: 'அனைத்து வகைகளும்',
+          runMatch: 'AI பொருத்தம் தேடு',
+          submitClaim: 'உரிமை கோரிக்கை சமர்ப்பி',
+          approve: 'ஏற்கவும்',
+          reject: 'நிராகரி',
+          remove: 'நீக்கு',
+          backHome: 'முகப்புப் பக்கம்',
+          disclaimer:
+            'குறிப்பு: AI பொருத்த மதிப்பெண் ஒரு வழிகாட்டி மட்டுமே; உரிமைச் சான்று அல்ல. நிர்வாகி சரிபார்த்த பிறகே பொருள் வழங்கப்படும்.',
+        },
+      };
+
+      const INITIAL_LOST = [
+        {
+          id: 'l1',
+          name: 'Silver MacBook Air 13-inch',
+          category: 'Electronics',
+          location: 'Central Library — 2nd Floor',
+          date: '2026-12-08',
+          desc: 'Silver aluminum laptop left near window table with navy microfiber cloth.',
+          status: 'matched',
+          img: 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=600&q=80',
+        },
+        {
+          id: 'l2',
+          name: 'Midnight Blue Sony Wireless Headphones',
+          category: 'Electronics',
+          location: 'Central Library — 2nd Floor',
+          date: '2026-12-09',
+          desc: 'Matte navy over-ear noise cancelling headphones left on Desk 4.',
+          status: 'open',
+          img: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=600&q=80',
+        },
+        {
+          id: 'l3',
+          name: 'Cobalt Blue Insulated Water Bottle',
+          category: 'Water Bottles',
+          location: 'Main Campus Cafeteria',
+          date: '2026-12-09',
+          desc: '32oz matte blue stainless flask with black loop lid.',
+          status: 'open',
+          img: 'https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=600&q=80',
+        },
+      ];
+
+      const INITIAL_FOUND = [
+        {
+          id: 'f1',
+          name: 'Silver Aluminum Laptop',
+          category: 'Electronics',
+          location: 'Central Library — 2nd Floor',
+          date: '2026-12-08',
+          desc: 'Found silver MacBook laptop with navy cloth near the 2nd floor window desk.',
+          status: 'matched',
+          img: 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=600&q=80',
+        },
+        {
+          id: 'f2',
+          name: 'Matte Navy Over-Ear Headphones',
+          category: 'Electronics',
+          location: 'Central Library — 2nd Floor',
+          date: '2026-12-09',
+          desc: 'Wireless dark blue over-ear headphones turned in from Desk 4 reading room.',
+          status: 'available',
+          img: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=600&q=80',
+        },
+        {
+          id: 'f3',
+          name: 'Cobalt Stainless Water Flask',
+          category: 'Water Bottles',
+          location: 'Main Campus Cafeteria',
+          date: '2026-12-09',
+          desc: 'Matte blue insulated steel flask with black handle lid found on cafe table.',
+          status: 'available',
+          img: 'https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=600&q=80',
+        },
+      ];
+
+      function computeSimilarity(a, b) {
+        const tok = (s) =>
+          Array.from(
+            new Set(
+              s
+                .toLowerCase()
+                .replace(/[^a-z0-9\s]/g, ' ')
+                .split(/\s+/)
+                .filter((w) => w.length > 2)
+            )
+          );
+        const ta = new Set(tok(`${a.name} ${a.desc}`));
+        const tb = new Set(tok(`${b.name} ${b.desc}`));
+        let overlap = 0;
+        ta.forEach((w) => {
+          if (tb.has(w)) overlap++;
+        });
+        const union = new Set([...ta, ...tb]).size || 1;
+        const textScore = Math.min(100, Math.round((overlap / union) * 145));
+        const catScore = a.category === b.category ? 60 : 10;
+        const locSame = a.location.split('—')[0].trim() === b.location.split('—')[0].trim();
+        const metaScore = Math.min(100, catScore + (locSame ? 40 : 10));
+        const visualScore = a.category === b.category ? Math.min(98, Math.max(55, textScore + 15)) : 25;
+        const overall = Math.round(0.45 * visualScore + 0.35 * textScore + 0.2 * metaScore);
+        return { overall, visualScore, textScore, metaScore };
+      }
+
+      function App() {
+        const [lang, setLang] = useState('en');
+        const [dark, setDark] = useState(false);
+        const [view, setView] = useState('landing');
+        const [tab, setTab] = useState('overview');
+        const [lostItems, setLostItems] = useState(INITIAL_LOST);
+        const [foundItems, setFoundItems] = useState(INITIAL_FOUND);
+        const [matches, setMatches] = useState([
+          {
+            id: 'm1',
+            lost: INITIAL_LOST[0],
+            found: INITIAL_FOUND[0],
+            overall: 94,
+            visualScore: 96,
+            textScore: 91,
+            metaScore: 100,
+            status: 'suggested',
+          },
+        ]);
+        const [claims, setClaims] = useState([]);
+        const [alerts, setAlerts] = useState([
+          {
+            id: 'a1',
+            title: 'Potential Match (94%): Silver Aluminum Laptop',
+            body: 'Matched with report at Central Library — 2nd Floor.',
+            read: false,
+          },
+        ]);
+
+        // Filters & form state
+        const [search, setSearch] = useState('');
+        const [catFilter, setCatFilter] = useState('all');
+        const [showForm, setShowForm] = useState(false);
+        const [formName, setFormName] = useState('');
+        const [formCat, setFormCat] = useState(CATEGORIES[0]);
+        const [formLoc, setFormLoc] = useState(LOCATIONS[0]);
+        const [formDate, setFormDate] = useState('2026-12-14');
+        const [formDesc, setFormDesc] = useState('');
+        const [formImg, setFormImg] = useState('');
+        const [claimModalMatch, setClaimModalMatch] = useState(null);
+        const [claimProof, setClaimProof] = useState('');
+
+        useEffect(() => {
+          document.documentElement.classList.toggle('dark', dark);
+        }, [dark]);
+
+        const t = TEXT[lang];
+
+        const duplicateHints = useMemo(() => {
+          if (tab !== 'lost' || !showForm || formName.trim().length < 3) return [];
+          return lostItems.filter(
+            (i) =>
+              i.name.toLowerCase().includes(formName.trim().toLowerCase()) ||
+              (i.category === formCat && i.location === formLoc && formDesc.length > 5)
+          );
+        }, [tab, showForm, formName, formCat, formLoc, formDesc, lostItems]);
+
+        const categoryCounts = useMemo(() => {
+          const counts = {};
+          [...lostItems, ...foundItems].forEach((i) => {
+            counts[i.category] = (counts[i.category] || 0) + 1;
+          });
+          return Object.entries(counts).sort((a, b) => b[1] - a[1]);
+        }, [lostItems, foundItems]);
+
+        const handlePhotoChange = (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => setFormImg(String(reader.result || ''));
+          reader.readAsDataURL(file);
+        };
+
+        const runMatchingFor = (mode, sourceItem) => {
+          const pool = mode === 'lost' ? foundItems : lostItems;
+          const created = [];
+          pool.forEach((cand) => {
+            const lost = mode === 'lost' ? sourceItem : cand;
+            const found = mode === 'found' ? sourceItem : cand;
+            const scores = computeSimilarity(lost, found);
+            if (scores.overall >= 45) {
+              const id = `${lost.id}_${found.id}`;
+              if (!matches.some((m) => m.id === id)) {
+                created.push({
+                  id,
+                  lost,
+                  found,
+                  ...scores,
+                  status: 'suggested',
+                });
+              }
+            }
+          });
+          if (created.length) {
+            setMatches((prev) => [...created, ...prev].sort((a, b) => b.overall - a.overall));
+            setAlerts((prev) => [
+              {
+                id: 'al-' + Date.now(),
+                title: `Smart Match Found (${created[0].overall}%): ${created[0].found.name}`,
+                body: `${created.length} ranked match candidate(s) discovered.`,
+                read: false,
+              },
+              ...prev,
+            ]);
+          }
+          setTab('matches');
+        };
+
+        const handleFormSubmit = (e) => {
+          e.preventDefault();
+          const newItem = {
+            id: `${tab[0]}-${Date.now()}`,
+            name: formName.trim(),
+            category: formCat,
+            location: formLoc,
+            date: formDate,
+            desc: formDesc.trim(),
+            status: tab === 'lost' ? 'open' : 'available',
+            img:
+              formImg ||
+              'https://images.unsplash.com/photo-1586953208448-b95a79798f07?auto=format&fit=crop&w=600&q=80',
+          };
+          if (tab === 'lost') {
+            setLostItems((prev) => [newItem, ...prev]);
+            runMatchingFor('lost', newItem);
+          } else {
+            setFoundItems((prev) => [newItem, ...prev]);
+            runMatchingFor('found', newItem);
+          }
+          setFormName('');
+          setFormDesc('');
+          setFormImg('');
+          setShowForm(false);
+        };
+
+        const submitClaim = (e) => {
+          e.preventDefault();
+          if (!claimModalMatch || claimProof.trim().length < 5) return;
+          const newClaim = {
+            id: 'c-' + Date.now(),
+            matchId: claimModalMatch.id,
+            itemName: claimModalMatch.found.name,
+            proof: claimProof.trim(),
+            status: 'pending',
+          };
+          setClaims((prev) => [newClaim, ...prev]);
+          setMatches((prev) =>
+            prev.map((m) => (m.id === claimModalMatch.id ? { ...m, status: 'claim_pending' } : m))
+          );
+          setClaimProof('');
+          setClaimModalMatch(null);
+        };
+
+        const reviewClaim = (claimId, decision) => {
+          const target = claims.find((c) => c.id === claimId);
+          setClaims((prev) => prev.map((c) => (c.id === claimId ? { ...c, status: decision } : c)));
+          if (target) {
+            setMatches((prev) =>
+              prev.map((m) =>
+                m.id === target.matchId
+                  ? { ...m, status: decision === 'approved' ? 'verified' : 'rejected' }
+                  : m
+              )
+            );
+          }
+        };
+
+        const activePool = tab === 'lost' ? lostItems : foundItems;
+        const filteredPool = activePool.filter((i) => {
+          if (catFilter !== 'all' && i.category !== catFilter) return false;
+          if (search.trim()) {
+            const q = search.toLowerCase();
+            return (
+              i.name.toLowerCase().includes(q) ||
+              i.desc.toLowerCase().includes(q) ||
+              i.location.toLowerCase().includes(q)
+            );
+          }
+          return true;
+        });
+
+        return (
+          <div className="min-h-screen flex flex-col">
+            {/* Top Navigation Bar */}
+            <header className="sticky top-0 z-40 bg-white/95 dark:bg-[#111921]/95 backdrop-blur border-b border-stone-200 dark:border-slate-800">
+              <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between gap-4">
+                <button
+                  onClick={() => setView('landing')}
+                  className="font-display text-lg font-bold bg-gradient-to-r from-sky-600 via-teal-600 to-violet-600 bg-clip-text text-transparent cursor-pointer"
+                >
+                  {t.brand}
+                </button>
+
+                <div className="flex items-center gap-2">
+                  <div className="flex p-1 bg-stone-100 dark:bg-slate-800 rounded-lg text-xs">
+                    <button
+                      onClick={() => setLang('en')}
+                      className={`px-2.5 py-1 rounded-md font-medium cursor-pointer ${
+                        lang === 'en'
+                          ? 'bg-gradient-to-r from-teal-600 to-sky-600 text-white'
+                          : 'text-slate-600 dark:text-slate-300'
+                      }`}
+                    >
+                      EN
+                    </button>
+                    <button
+                      onClick={() => setLang('ta')}
+                      className={`px-2.5 py-1 rounded-md font-medium cursor-pointer ${
+                        lang === 'ta'
+                          ? 'bg-gradient-to-r from-teal-600 to-sky-600 text-white'
+                          : 'text-slate-600 dark:text-slate-300'
+                      }`}
+                    >
+                      தமிழ்
+                    </button>
+                  </div>
+
+                  <button
+                    onClick={() => setDark((d) => !d)}
+                    className="px-3 py-1.5 text-xs font-medium bg-stone-100 dark:bg-slate-800 rounded-lg cursor-pointer"
+                  >
+                    {dark ? '☀️ Light' : '🌙 Dark'}
+                  </button>
+
+                  <button
+                    onClick={() => {
+                      setView(view === 'landing' ? 'dashboard' : 'landing');
+                    }}
+                    className="px-4 py-2 text-xs font-semibold text-white bg-gradient-to-r from-sky-600 to-teal-600 rounded-lg cursor-pointer"
+                  >
+                    {view === 'landing' ? t.openDash : t.backHome}
+                  </button>
+                </div>
+              </div>
+            </header>
+
+            {view === 'landing' ? (
+              <main className="flex-1">
+                {/* Hero */}
+                <section className="relative overflow-hidden bg-gradient-to-br from-sky-50/70 via-[#faf9f6] to-violet-50/70 dark:from-sky-950/30 dark:via-[#0b1116] dark:to-violet-950/30 border-b border-stone-200 dark:border-slate-800">
+                  <div className="max-w-7xl mx-auto px-6 py-16 lg:py-24 grid lg:grid-cols-12 gap-10 items-center">
+                    <div className="lg:col-span-7 space-y-6">
+                      <h1 className="font-display text-4xl sm:text-5xl font-bold tracking-tight leading-tight">
+                        <span className="bg-gradient-to-r from-slate-900 via-teal-800 to-sky-700 dark:from-white dark:via-teal-300 dark:to-sky-300 bg-clip-text text-transparent">
+                          {t.heroTitle}
+                        </span>
+                      </h1>
+                      <p className="text-lg text-slate-600 dark:text-slate-300 max-w-xl leading-relaxed">
+                        {t.heroSub}
+                      </p>
+                      <div className="flex flex-wrap gap-3">
+                        <button
+                          onClick={() => {
+                            setView('dashboard');
+                            setTab('lost');
+                            setShowForm(true);
+                          }}
+                          className="px-5 py-3 text-sm font-semibold text-white bg-gradient-to-r from-sky-600 to-teal-600 rounded-lg shadow-sm cursor-pointer"
+                        >
+                          {t.reportLost} →
+                        </button>
+                        <button
+                          onClick={() => {
+                            setView('dashboard');
+                            setTab('found');
+                            setShowForm(true);
+                          }}
+                          classNam
